@@ -251,13 +251,6 @@ main,footer{position:relative;z-index:2}
 <div id="bg" aria-hidden="true">
  <div id="layers" style="position:absolute;inset:0;z-index:0;isolation:isolate">
  <div class="L on" id="Lkrk"><canvas id="film"></canvas></div>
- <div class="L" id="Lbefore-maintenance"><canvas></canvas></div>
- <div class="L" id="Lcare"><canvas></canvas></div>
- <div class="L" id="Lgarden"><canvas></canvas></div>
- <div class="L" id="Lhouse"><canvas></canvas></div>
- <div class="L" id="Lpoolcare"><canvas></canvas></div>
- <div class="L" id="Levening"><canvas></canvas></div>
- <div class="L" id="Llanding"><canvas></canvas></div>
  </div>
  <div id="pins"></div>
  <div id="flare"></div><div id="tint"></div><div class="veil" id="vl"></div><div class="veil" id="vr"></div><div class="veil" id="vf"></div><div class="veil" id="vb"></div><div id="grain"></div>
@@ -433,14 +426,14 @@ const $=id=>document.getElementById(id),ss=(a,b,x)=>{const t=Math.max(0,Math.min
 
 /* ---------- background stage ---------- */
 const LP={landing:{water:[.17,.6,.58,.98],sun:[.98,.05],zoom:1.18},poolcare:{water:[0,.62,1,1],sun:[.5,.02],zoom:1.08},evening:{water:[.38,.82,.98,1],sun:[.85,.12],zoom:1.08},house:{water:[0,.37,.42,.46],sun:[.12,.38],zoom:1.16},garden:{sun:[.8,.2],zoom:1.1},care:{sun:[.85,.3],zoom:1.1},'before-maintenance':{sun:[.2,.25],zoom:1.08}};
-const layers={};for(const k in LP){const el=$('L'+k);layers[k]={el,api:LivePhoto(el.querySelector('canvas'),IMGS[k],LP[k]),off:0}}
+const layers={};
 const P=[["Omišalj",205,95],["Njivice",208,150],["Malinska",198,258,1],["Dobrinj",300,240],["Krk",262,440],["Punat",318,455],["Vrbnik",392,330],["Baška",500,545]];
 const pinsEl=$('pins');pinsEl.innerHTML=P.map(([n,,,m])=>`<span class="pin${m?' m':''}">${n}</span>`).join('');const pe=[...pinsEl.children];
 let malXY={x:innerWidth*.3,y:innerHeight*.4},pinMode='all';
 const FK=[{p:0,e:[.3,5.6,4.6],c:[.05,0,-.1],f:42},{p:.35,e:[-2.2,3.4,3.4],c:[-.5,0,-.2],f:42},{p:.7,e:[-4.0,1.9,.8],c:[-1.0,0,-.55],f:44},{p:1,e:[-2.3,.75,-.32],c:[-1.18,.02,-.66],f:46}];
 const ease=x=>x<.5?4*x*x*x:1-(-2*x+2)**3/2;
 const keyCam=(K,p)=>{let a=K[0],b=K[K.length-1];for(let i=0;i<K.length-1;i++)if(p<=K[i+1].p){a=K[i];b=K[i+1];break}const t=ease(Math.max(0,Math.min(1,(p-a.p)/((b.p-a.p)||1))));return{e:lv(a.e,b.e,t),c:lv(a.c,b.c,t),f:lerp(a.f,b.f,t)}};
-const FN=181,LD=$('ld');let nl=0;const FILM=Film($('film'),{n:FN,src:i=>'frames/f'+String(i+1).padStart(3,'0')+'.webp',onload(){nl++;LD.style.setProperty('--l',(nl/FN).toFixed(3));if(nl>=FN)LD.classList.add('done')}});
+const FN=468,AEND=180,LD=$('ld');let nl=0;const FILM=Film($('film'),{n:FN,src:i=>'frames/f'+String(i+1).padStart(3,'0')+'.webp',onload(){nl++;LD.style.setProperty('--l',(nl/FN).toFixed(3));if(nl>=FN)LD.classList.add('done')}});
 const K=null;let tgtF=0,curF=0,filmOn=false,hoverK=1,lastScroll=-1e4;addEventListener('scroll',()=>{lastScroll=performance.now()},{passive:true});const filt=f=>{$('film').style.filter=f};
 const krkL={el:$('Lkrk'),off:0};
 let tgt={cam:keyCam(FK,0),dusk:0},cur={cam:{e:[1.4,10.5,10],c:[.05,0,-.1],f:42},dusk:0},rate=.2,z=10,prevKey='';const T0=performance.now();
@@ -477,26 +470,26 @@ const orbitCam=p=>{const T=performance.now()/1000,a=-1.05+p*2.1+(Motion.red?0:Ma
 const MAP=[[-1.18,-.67],[-.54,1.15],[.02,1.3],[.76,.05]];
 const mapCam=p=>{const q=p*(MAP.length-1),i=Math.min(MAP.length-2,Math.floor(q)),t=ease(q-i);const c=[lerp(MAP[i][0],MAP[i+1][0],t),0,lerp(MAP[i][1],MAP[i+1][1],t)];return{e:[c[0]+.4,3.3,c[2]+2.0],c,f:44}};
 const MODES={
- fly(p){const fp=Math.min(1,p/.8);tgtF=fp*(FN-1);filt('none');setLayer('krk');
+ fly(p){const fp=Math.min(1,p/.8);tgtF=fp*AEND;filt('none');setLayer('krk');
   const hon=p>=.8&&p<.9;hsEl.forEach((e,i)=>{const q=FILM.toScreen(+e.dataset.u,+e.dataset.v);const vis=!!q&&hon&&innerWidth>=700&&q.x>20&&q.x<innerWidth-20&&q.y>80&&q.y<innerHeight-20;e.classList.toggle('on',vis);e.style.transitionDelay=vis?(i*.15)+'s':'0s';if(q)e.style.transform=`translate(${(e.classList.contains('l')?q.x-e.offsetWidth+7:q.x-7).toFixed(1)}px,${(q.y-e.offsetHeight/2).toFixed(1)}px)`});
   const h=ss(.9,.97,p);hero.style.setProperty('--h',h.toFixed(3));facts.style.setProperty('--h',h.toFixed(3));hero.classList.toggle('on',h>.5);
   caps.forEach(c=>c.classList.toggle('on',p>=+c.dataset.a&&p<+c.dataset.b));cue.style.opacity=p<.05?1:0;
   $('chap').classList.toggle('hide',p>.74&&p<.93);
   veil(h>.05?'l':p>=.79?'b':'');$('tint').style.opacity=0;return false},
- day(p){const i=dayShow(7.6+p*12);setLayer(D[i].i);const t=$('tint');t.style.background=D[i].tint;t.style.opacity=1;veil(innerWidth>900?'l':'b')},
- orbit(p){tgtF=lerp(180,172,p);filt('saturate(1.05)');setLayer('krk');veil('f')},
- map(p){tgtF=lerp(164,156,p);filt('none');setLayer('krk');veil('f')},
- journey(p){const i=Math.min(2,Math.floor(p*3));setLayer(['care','landing','house'][i]);layers.landing.api.zoom=1.06;layers.landing.api.focus=[.5,.5];sts.forEach((s,j)=>s.classList.toggle('on',j===i));$('bn').textContent='0'+(i+1);$('rep').classList.toggle('on',i===2);veil(innerWidth>900?'l':'b');$('tint').style.opacity=0},
- breath(p){tgtF=lerp(172,164,p);filt('none');setLayer('krk');veil('b');$('tint').style.opacity=0},
+ day(p){const i=dayShow(7.6+p*12);tgtF=lerp(181,261,p);filt('none');setLayer('krk');const t=$('tint');t.style.background=D[i].tint;t.style.opacity=1;veil(innerWidth>900?'l':'b')},
+ orbit(p){tgtF=lerp(261,311,p);filt('saturate(1.05)');setLayer('krk');veil('f')},
+ map(p){tgtF=lerp(331,346,p);filt('none');setLayer('krk');veil('f')},
+ journey(p){const i=Math.min(2,Math.floor(p*3));tgtF=lerp(346,356,p);filt('none');setLayer('krk');sts.forEach((s,j)=>s.classList.toggle('on',j===i));$('bn').textContent='0'+(i+1);$('rep').classList.toggle('on',i===2);veil(innerWidth>900?'l':'b');$('tint').style.opacity=0},
+ breath(p){tgtF=lerp(311,331,p);filt('none');setLayer('krk');veil('b');$('tint').style.opacity=0},
  solid(p){setLayer([]);veil('');$('tint').style.opacity=0},
- golden(p){tgtF=lerp(156,144,p);filt('sepia(.18) saturate(1.15)');setLayer('krk');veil('b');$('tint').style.opacity=0},
- about(p){setLayer('garden');layers.garden.api.zoom=1.1-p*.08;veil('f');$('tint').style.opacity=0},
- dusk(p){tgtF=lerp(144,110,p);filt('brightness(.58) saturate(1.25) hue-rotate(-12deg) contrast(1.05)');setLayer('krk');veil('l');$('tint').style.opacity=0}};
+ golden(p){tgtF=lerp(356,361,p);filt('none');setLayer('krk');veil('b');$('tint').style.opacity=0},
+ about(p){setLayer('krk');veil('f');$('tint').style.opacity=0},
+ dusk(p){tgtF=lerp(362,467,p);filt('none');setLayer('krk');veil('l');$('tint').style.opacity=0}};
 $('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const on=!b.classList.contains('on');$('chips').querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.toggle('on',on);$('chipinfo').textContent=on?b.dataset.t:''});
 const SECS=[...document.querySelectorAll('[data-bg]')];let mode='fly';
 const route=()=>{const H=innerHeight,mid=H*.5;let s=null;for(const x of SECS){const r=x.getBoundingClientRect();if(r.top<=mid&&r.bottom>mid){s=x;break}}
  const el=s||null;if(el)mode=el.dataset.bg;const sec=el||SECS.find(x=>x.dataset.bg===mode);const r=sec.getBoundingClientRect();
- const pinned=['fly','day','journey'].includes(mode);const p=Math.max(0,Math.min(1,pinned?-r.top/Math.max(1,r.height-H):(H-r.top)/(r.height+H)));if(mode!=='fly'){clouds.forEach(([e])=>e.style.opacity=0);hsEl.forEach(e=>e.classList.remove('on'));hero.classList.remove('on');HL.style.setProperty('--rr','150%')}
+ const pinned=['fly','day','journey'].includes(mode);const p=Math.max(0,Math.min(1,pinned?-r.top/Math.max(1,r.height-H):(H-r.top)/(r.height+H)));if(mode!=='fly'){clouds.forEach(([e])=>e.style.opacity=0);hsEl.forEach(e=>e.classList.remove('on'));hero.classList.remove('on');}
  if(mode!=='fly'&&mode!=='day')$('tint').style.opacity=0;const pv=MODES[mode](p);pinsEl.style.opacity=(mode==='fly'?pv:krkL.el.classList.contains('on'))?1:0};
 const chapA=[...document.querySelectorAll('#chap a')],topA=[...document.querySelectorAll('.top nav a')];let act='fly';
 const mark=()=>{const mid=innerHeight*.5;for(const a of chapA){const el=document.querySelector(a.getAttribute('href'));if(!el)continue;const r=el.getBoundingClientRect();if(r.top<=mid&&r.bottom>mid)act=el.id}
@@ -512,11 +505,11 @@ const glide=()=>{const t=Motion.red?1:(performance.now()-T0<3800?Math.min(rate,.
    const idle=Motion.red?0:ss(.25,1.4,(now-lastScroll)/1000);hoverK+=(idle-hoverK)*.05;
    /* hovering drone: drifts a little forth and back in the wind, banks and bobs; at the house the last frames breathe so the work goes on */
    let f=curF+hoverK*(Math.sin(T*.5)*1.3+Math.sin(T*.21+1.7)*.9);
-   if(mode==='fly'&&tgtF>FN-3)f=FN-1-12*hoverK*(1-Math.cos(T*.42));
+   if(mode==='fly'&&tgtF>AEND-3)f=AEND-12*hoverK*(1-Math.cos(T*.42));
    f=f<0?-f:f>FN-1?2*(FN-1)-f:f;FILM.frame=f;window.__loewF=tgtF;
    const sw=Motion.red?0:1;FILM.sway=[sw*(Math.sin(T*.37)*.004+Math.sin(T*.91+2)*.0015),sw*(Math.sin(T*.53+1)*.0035+Math.sin(T*1.3)*.001)+Math.max(-.006,Math.min(.006,v*.0012)),sw*(Math.sin(T*.29+.5)*.0045+Math.sin(T*.83)*.0012)];
    FILM.zoom=1.055+(Motion.red?0:.01*Math.sin(T/6))+Math.min(.02,Math.abs(v)*.0025);
-   FILM.focus=innerWidth<700?[lerp(.5,.2,ss(150,180,curF)),.55]:[.5,.5];FILM.tick()}
+   FILM.focus=innerWidth<700?[lerp(.5,.2,ss(150,175,curF)*(1-ss(185,215,curF))),.55]:[.5,.5];FILM.tick()}
   $('flare').classList.toggle('on',on&&mode!=='dusk')}
  const now=performance.now();for(const k in layers){const L=layers[k];if(L.off&&now-L.off>2200){L.api.active=false;L.off=0}}
  if(krkL.off&&now-krkL.off>2200){K&&(K.running=false);krkL.off=0}
